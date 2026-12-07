@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="author" content="RaoYi">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https: http: data: blob:; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>墨派 · Markdown 编辑器</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="vendor/marked.min.js"></script>
+  <script defer src="vendor/purify.min.js"></script>
+  <script defer src="assets/markdown.js"></script>
+  <script defer src="assets/i18n.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-label="文档导航">
+      <button id="sidebar-close" type="button" title="收起侧边栏" aria-label="收起侧边栏">×</button>
+      <a class="brand" href="" aria-label="墨派首页"><span class="brand-mark">墨</span><span>墨派<small>MARKPAD / MARKDOWN</small></span></a>
+      <div class="sidebar-actions">
+        <button type="button" id="new-document"><span aria-hidden="true">＋</span>新建文档<kbd>Alt N</kbd></button>
+        <button type="button" id="open-document"><span aria-hidden="true">↗</span>打开本地文件<kbd>Ctrl O</kbd></button>
+      </div>
+      <div class="outline-heading"><span>文档目录</span><span id="heading-count">00</span></div>
+      <nav id="outline" aria-label="Markdown 标题目录"></nav>
+      <div class="sidebar-note"><span class="privacy-dot"></span>只在你的设备上编辑<p>无需账号 · 无文档上传 · 无云端存储</p></div>
+      <div class="sidebar-footer"><span class="author-credit"><span>作者：</span><a href="https://github.com/raoyi/markpad" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">RaoYi</a></span><span>v1.6.9</span></div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar document-bar">
+        <button id="sidebar-toggle" class="icon-button" type="button" title="收起侧边栏" aria-label="收起侧边栏" aria-expanded="true" aria-controls="sidebar">☰</button>
+        <div class="document-meta"><span class="file-icon" aria-hidden="true">M↓</span><div class="document-name-row"><label class="sr-only" for="filename">文件名</label><input id="filename" value="README.md" spellcheck="false" maxlength="255" aria-label="文件名"><span id="dirty-dot" class="dirty-dot" hidden title="有未保存的修改"></span></div></div>
+        <div id="document-tabs" role="tablist" aria-label="已打开的文档"></div><button id="add-document" type="button" title="新建文档" aria-label="新建文档">＋</button>
+        <button type="button" id="save-document" class="button primary"><span aria-hidden="true">↓</span> 保存文件<kbd>Ctrl S</kbd></button>
+      </header>
+
+      <div class="formatbar" role="toolbar" aria-label="Markdown 格式工具">
+        <div class="format-actions">
+          <button id="undo-edit" type="button" title="撤销 · Ctrl Z" aria-label="撤销">↶</button><button id="redo-edit" type="button" title="重做 · Ctrl Shift Z / Ctrl Y" aria-label="重做">↷</button><span class="toolbar-divider"></span>
+          <button type="button" data-format="heading" title="标题" aria-label="插入标题">H<span class="tiny">1</span></button>
+          <button type="button" data-format="bold" title="粗体 · Ctrl B" aria-label="粗体"><b>B</b></button>
+          <button type="button" data-format="italic" title="斜体 · Ctrl I" aria-label="斜体"><i>I</i></button>
+          <button type="button" data-format="strike" title="删除线" aria-label="删除线"><s>S</s></button>
+          <span class="toolbar-divider"></span>
+          <button type="button" data-format="quote" title="引用" aria-label="插入引用">❞</button>
+          <button type="button" data-format="list" title="无序列表" aria-label="插入列表">☷</button>
+          <button type="button" data-format="task" title="任务列表" aria-label="插入任务列表">☑</button>
+          <button type="button" data-format="link" title="链接 · Ctrl K" aria-label="插入链接">↗</button>
+          <button type="button" data-format="image" title="图片（支持远程地址）" aria-label="插入图片">▧</button>
+          <button type="button" data-format="code" title="代码块" aria-label="插入代码块">〈〉</button>
+          <button type="button" data-format="table" title="表格" aria-label="插入表格">▦</button>
+          <button type="button" data-format="rule" title="分隔线" aria-label="插入分隔线">―</button>
+        </div>
+        <button type="button" id="find-toggle" class="button quiet" aria-expanded="false" aria-controls="search-bar" title="查找与替换 · Ctrl F / H">查找</button>
+        <div class="mobile-file-actions"><button type="button" id="mobile-new">＋ 新建</button><button type="button" id="mobile-open">↗ 打开</button></div>
+        <div class="view-switch" role="group" aria-label="显示模式">
+          <button type="button" data-view="edit" aria-pressed="false">编辑</button>
+          <button type="button" data-view="split" aria-pressed="true">分屏</button>
+          <button type="button" data-view="preview" aria-pressed="false">预览</button>
+        </div>
+        <div class="workspace-actions">
+          <label class="language-control" for="language-select"><span class="sr-only">界面语言</span><select id="language-select" aria-label="界面语言"><option value="zh-CN" lang="zh-CN">简体中文</option><option value="en" lang="en">English</option></select></label>
+          <div class="topbar-actions">
+            <button type="button" id="theme-toggle" class="icon-button" title="切换深色主题" aria-label="切换深色主题">◐</button>
+            <button type="button" id="help-button" class="icon-button" title="快捷键与使用帮助" aria-label="快捷键与使用帮助">?</button>
+            <button type="button" id="export-html" class="button quiet"><span aria-hidden="true">↗</span> 导出 HTML</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="search-bar" class="search-bar" role="search" aria-label="查找与替换" hidden>
+        <div class="search-row">
+          <label class="sr-only" for="find-query">查找文本</label><input id="find-query" type="text" placeholder="查找文本" autocomplete="off" spellcheck="false">
+          <label class="search-case"><input id="find-case" type="checkbox"><span>区分大小写</span></label>
+          <output id="find-count" aria-live="polite"></output>
+          <button id="find-prev" type="button" title="上一个匹配" aria-label="上一个匹配">↑</button><button id="find-next" type="button" title="下一个匹配" aria-label="下一个匹配">↓</button>
+          <button id="find-close" type="button" title="关闭查找" aria-label="关闭查找">×</button>
+        </div>
+        <div class="search-row">
+          <label class="sr-only" for="replace-query">替换文本</label><input id="replace-query" type="text" placeholder="替换文本" autocomplete="off" spellcheck="false">
+          <button id="replace-one" type="button">替换当前</button><button id="replace-all" type="button">全部替换</button>
+        </div>
+      </div>
+      <div id="panels" class="panels" role="tabpanel" data-view="split">
+        <section class="editor-panel" aria-label="Markdown 源码">
+          <div class="panel-label"><span><span class="label-dot"></span>MARKDOWN</span><span id="cursor-position">Ln 1, Col 1</span></div>
+          <div class="editor-area"><div id="line-numbers" class="line-numbers" aria-hidden="true"></div><label for="editor" class="sr-only">Markdown 编辑区域</label><textarea id="editor" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" placeholder="从一个 # 标题开始，写下你的想法…" aria-describedby="editor-hint"></textarea></div>
+        </section>
+        <div id="panel-resizer" role="separator" tabindex="0" aria-label="调整编辑与预览宽度" title="拖动调整宽度，双击恢复均分" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50"></div>
+        <section class="preview-panel" aria-label="渲染预览">
+          <div class="panel-label"><span><span class="label-dot accent"></span>实时预览</span><button id="sync-scroll" type="button" aria-pressed="true" title="按滚动比例同步编辑与预览">同步滚动 <span aria-hidden="true">⇅</span></button></div>
+          <div id="preview-scroll" class="preview-scroll"><article id="preview" class="markdown-body"></article></div>
+        </section>
+      </div>
+
+      <footer class="statusbar"><div><label id="autosave-control" class="autosave-control" for="autosave-toggle"><input id="autosave-toggle" type="checkbox" role="switch" checked aria-label="自动保存草稿"><span>自动保存</span></label><span class="status-dot"></span><span id="editor-hint" role="status" aria-live="polite">草稿自动保存到此浏览器</span><button id="clear-draft" class="clear-draft" type="button" disabled title="仅删除浏览器草稿，不清空当前编辑内容">清除草稿</button></div><div><label id="literal-html-control" class="literal-html-control" for="literal-html"><input id="literal-html" type="checkbox"><span>原样显示 HTML 标签</span></label><span id="file-state" class="file-state">项目说明</span><span id="word-count">0 字</span><span id="line-count">1 行</span><span id="read-time">约 1 分钟</span><span id="file-format" class="encoding">UTF-8 · LF</span></div></footer>
+    </main>
+  </div>
+  <button id="sidebar-backdrop" class="sidebar-backdrop" type="button" tabindex="-1" aria-label="收起侧边栏" hidden></button>
+  <div id="drop-overlay" class="drop-overlay" hidden><div><span aria-hidden="true">↙</span><h2>在这里，打开你的文字</h2><p>松开以打开 .md / .markdown / .txt 文件</p></div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="unsaved-dialog" aria-labelledby="unsaved-title">
+    <div class="dialog-eyebrow">保存你的想法</div><h2 id="unsaved-title">当前文档还有未保存的修改</h2><p>继续前，可以先保存到本地文件。</p>
+    <div class="dialog-actions"><button type="button" class="button quiet" data-choice="cancel">返回编辑</button><button type="button" class="button quiet" data-choice="discard">放弃修改</button><button type="button" class="button primary" data-choice="save">保存并继续</button></div>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <button type="button" id="close-help" class="dialog-close" aria-label="关闭帮助">×</button><div class="dialog-eyebrow">使用帮助</div><h2 id="help-title">专注写作，其余从简。</h2>
+    <p>直接打开网页即可使用。打开、拖入或粘贴 Markdown，预览会实时更新。点击顶部文件名可以重命名。</p>
+    <dl class="shortcuts"><dt>打开文件</dt><dd>Ctrl / ⌘ O</dd><dt>保存 / 另存为</dt><dd>Ctrl / ⌘ S · 加 Shift 另存</dd><dt>粗体 / 斜体 / 链接</dt><dd>Ctrl / ⌘ B / I / K</dd><dt>缩进 / 取消缩进</dt><dd>Tab / Shift Tab</dd><dt>新建文档</dt><dd>Alt N</dd><dt>查找与替换</dt><dd>Ctrl / ⌘ F / H</dd></dl>
+    <p>可同时打开多个文件，点击标签切换；关闭未保存的标签前会询问是否保存。</p>
+    <p class="app-credit"><span>墨派</span> · <span><span>作者：</span><a href="https://github.com/raoyi/markpad" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">RaoYi</a></span></p>
+    <p class="help-note">默认开启自动草稿，底部“自动保存”开关可关闭，并记住此选择。关闭后保留已有草稿；状态栏可清除草稿。重新打开同一地址时可恢复已有草稿。草稿不替代本地文件保存。支持文件系统 API 的浏览器可直接写回原文件，其他环境会下载文件。远程图片默认加载，并可能向图片网站发送请求。</p>
+  </dialog>
+  <input type="file" id="file-input" accept=".md,.markdown,.txt,text/plain,text/markdown" multiple hidden>
+</body>
+</html>

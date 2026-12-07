@@ -1,0 +1,22 @@
+{
+  "name": "markpad-markdown",
+  "version": "1.6.9",
+  "private": true,
+  "description": "A static, local-file-first Markdown editor. No backend or build step.",
+  "license": "MIT",
+  "scripts": {
+    "sync:readme": "node scripts/sync-readme.cjs",
+    "test": "node scripts/sync-readme.cjs --check && node --test tests/core.test.cjs",
+    "test:browser": "node scripts/sync-readme.cjs --check && node --test tests/browser.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "author": {
+    "name": "RaoYi",
+    "url": "https://github.com/raoyi/markpad"
+  }
+}
