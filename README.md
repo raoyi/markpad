@@ -44,7 +44,6 @@ npm run sync:readme
 | 编辑 agent / harness、保存、草稿、快捷键与常见问题 | [使用指南](docs/usage.md) |
 | 本地运行、GitHub Pages、Nginx / Apache / IIS | [部署指南](docs/deployment.md) |
 | 安装开发依赖、运行测试、贡献与发布文件范围 | [开发与贡献](CONTRIBUTING.md) |
-| 最近版本的变化 | [更新记录](CHANGELOG.md) |
 | 依赖版本与许可证 | [第三方声明](THIRD_PARTY_NOTICES.md) |
 
 ## 文件与隐私
