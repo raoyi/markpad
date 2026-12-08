@@ -1,6 +1,6 @@
 # 开发与贡献
 
-[返回 README](README.md) · [使用指南](docs/usage.md) · [更新记录](CHANGELOG.md)
+[返回 README](README.md) · [使用指南](docs/usage.md)
 
 ## 本地开发
 
